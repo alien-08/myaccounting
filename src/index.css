@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { @apply bg-paper text-slate-900 font-sans tabular-nums dark:bg-slate-950 dark:text-slate-100; }
+:focus-visible { @apply outline outline-2 outline-offset-2 outline-leaf; }
+.panel { @apply rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900; }
+@media print {
+  aside, header, .no-print { display: none !important; }
+  div { padding-left: 0 !important; }
+  body, .panel { background: white !important; color: black !important; }
+}
