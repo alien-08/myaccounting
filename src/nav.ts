@@ -6,6 +6,7 @@ export const NAV = [
   { path: "/expenses", label: "Expenses", icon: Receipt, phase: 4 },
   { path: "/accounts", label: "Chart of accounts", icon: BookOpen, phase: 5 },
   { path: "/journal", label: "Journal and ledger", icon: NotebookPen, phase: 5 },
+  { path: "/register", label: "Transaction register", icon: NotebookPen, phase: 5 },
   { path: "/banking", label: "Cash and bank", icon: Landmark, phase: 6 },
   { path: "/receivables", label: "Receivables", icon: FileText, phase: 7 },
   { path: "/payables", label: "Payables", icon: FileMinus, phase: 7 },

@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { button, field } from "./Auth";
 import { all } from "./Banking";
+import { strToU8, zipSync } from "fflate";
 
 type Row = Record<string, any>;
 const ROLES = ["Administrator", "Accountant", "Staff", "Viewer"];
@@ -40,12 +41,20 @@ export default function Team({ userId, email }: { userId: string; email: string 
     try {
       const out: Row = {};
       for (const t of TABLES) out[t] = await all(t, "*", t === "cleared_lines" ? "line_id" : t === "organization_members" ? "user_id" : "id");
+      const files: Record<string, Uint8Array> = { "data.json": strToU8(JSON.stringify(out, null, 2)) };
+      const missing: string[] = [];
+      for (const [i, r] of (out.attachments as Row[]).entries()) {
+        setMessage(`Downloading receipt ${i + 1} of ${out.attachments.length}…`);
+        const { data } = await supabase!.storage.from("receipts").download(r.path);
+        if (data) files[`receipts/${r.path.split("/")[1]}/${r.path.split("/")[2]}`] = new Uint8Array(await data.arrayBuffer());
+        else missing.push(r.file_name);
+      }
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
-      a.download = `myaccounting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = URL.createObjectURL(new Blob([zipSync(files)], { type: "application/zip" }));
+      a.download = `myaccounting-backup-${new Date().toISOString().slice(0, 10)}.zip`;
       a.click();
       URL.revokeObjectURL(a.href);
-      setMessage("Backup downloaded. Receipt files are not included.");
+      setMessage(missing.length ? `Backup downloaded, but these receipts failed: ${missing.join(", ")}` : "Backup downloaded, including receipts.");
     } catch (e) { setMessage((e as Error).message); }
   }
 

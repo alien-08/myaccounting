@@ -11,6 +11,7 @@ import Books from "./Books";
 import Banking from "./Banking";
 import Trade from "./Trade";
 import Team from "./Team";
+import Register from "./Register";
 import Reports, { Budgets } from "./Reports";
 import { TaxRates } from "./Extras";
 import { supabase } from "./supabase";
@@ -43,6 +44,7 @@ function App() {
         <Route path="/accounts" element={<Books key="accounts" view="accounts" />} />
         <Route path="/journal" element={<Books key="journal" view="journal" />} />
         <Route path="/banking" element={<Banking />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/receivables" element={<Trade key="invoice" kind="invoice" />} />
