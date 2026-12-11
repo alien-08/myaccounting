@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { supabase } from "./supabase";
+import { paged, supabase } from "./supabase";
 import { button, field } from "./Auth";
 import { formatDate, todayIn } from "./period";
 
@@ -15,6 +15,7 @@ export default function Trade({ kind }: { kind: "invoice" | "bill" }) {
   const [d, setData] = useState<{ org: Row; contacts: Row[]; accounts: Row[]; docs: Row[] }>();
   const [items, setItems] = useState([blank()]);
   const [open, setOpen] = useState("");
+  const [page, setPage] = useState(0);
   const [ids, setIds] = useState(() => [crypto.randomUUID(), crypto.randomUUID()]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,9 +24,9 @@ export default function Trade({ kind }: { kind: "invoice" | "bill" }) {
   const load = useCallback(async () => {
     const r = await Promise.all([
       supabase!.from("organizations").select("*").limit(1),
-      supabase!.from("contacts").select("*").eq("kind", who).order("name"),
+      paged(() => supabase!.from("contacts").select("*").eq("kind", who).order("name").order("id")),
       supabase!.from("chart_of_accounts").select("*").eq("is_active", true).order("code"),
-      supabase!.from("documents").select("*, payments(*)").eq("kind", kind).order("doc_date", { ascending: false }),
+      paged(() => supabase!.from("documents").select("*, payments(*)").eq("kind", kind).order("doc_date", { ascending: false }).order("id")),
     ]);
     const error = r.find((x) => x.error)?.error;
     if (error) return setMessage(error.message);
@@ -127,13 +128,18 @@ export default function Trade({ kind }: { kind: "invoice" | "bill" }) {
 
       <div className="panel overflow-x-auto"><table className="w-full text-left text-sm">
         <thead><tr>{["Number", who, "Date", "Due", "Total", "Balance", "Status"].map((h) => <th key={h} className="p-2">{h}</th>)}</tr></thead>
-        <tbody>{d.docs.map((x) => (
+        <tbody>{d.docs.slice(page * 25, page * 25 + 25).map((x) => (
           <tr key={x.id} className="border-t border-slate-200 dark:border-slate-800">
             {[<button className="underline" onClick={() => { setOpen(x.id); setTimeout(() => document.getElementById("doc")?.scrollIntoView({ behavior: "smooth" })); }}>{x.number}</button>, contact(x.contact_id), formatDate(x.doc_date), formatDate(x.due_date), money(x.total), money(x.void ? 0 : balance(x)),
               x.void ? "Void" : balance(x) === 0 ? "Paid" : x.due_date < today ? "Overdue" : x.paid > 0 ? "Partial" : "Open"].map((c, i) => <td key={i} className="p-2">{c}</td>)}
           </tr>
         ))}</tbody>
       </table>{d.docs.length === 0 && <p className="p-2">No {kind}s yet.</p>}</div>
+      {d.docs.length > 25 && <p className="no-print flex gap-4">
+        <button className="underline" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+        Page {page + 1} of {Math.ceil(d.docs.length / 25)}
+        <button className="underline" disabled={(page + 1) * 25 >= d.docs.length} onClick={() => setPage(page + 1)}>Next</button>
+      </p>}
 
       {doc && (
         <div id="doc" className="panel space-y-2">
@@ -168,7 +174,7 @@ export default function Trade({ kind }: { kind: "invoice" | "bill" }) {
 
 export function Outstanding({ money }: { money: (n: number) => string }) {
   const [docs, setDocs] = useState<Row[]>();
-  useEffect(() => { supabase!.from("documents").select("kind,total,paid").eq("void", false).then(({ data }) => setDocs(data ?? undefined)); }, []);
+  useEffect(() => { paged(() => supabase!.from("documents").select("kind,total,paid").eq("void", false).order("id")).then(({ data, error }) => setDocs(error ? undefined : data)); }, []);
   return (
     <section className="panel">
       <h2 className="font-semibold">Outstanding now</h2>

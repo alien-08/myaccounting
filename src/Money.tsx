@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { supabase } from "./supabase";
+import { paged, supabase } from "./supabase";
 import { button, field } from "./Auth";
 import { formatDate, todayIn } from "./period";
 import { Receipts, Recurring, TaxPicker } from "./Extras";
@@ -25,7 +25,7 @@ export default function Money({ kind }: { kind: "income" | "expense" }) {
     const [o, a, t] = await Promise.all([
       supabase!.from("organizations").select("id,currency,timezone").limit(1).single(),
       supabase!.from("chart_of_accounts").select("*").eq("is_active", true).order("code"),
-      supabase!.from("transactions").select("*").eq("kind", kind).order("txn_date", { ascending: false }).order("txn_no", { ascending: false }),
+      paged(() => supabase!.from("transactions").select("*").eq("kind", kind).order("txn_date", { ascending: false }).order("txn_no", { ascending: false })),
     ]);
     const error = o.error || a.error || t.error;
     if (error) return setMessage(error.message);
