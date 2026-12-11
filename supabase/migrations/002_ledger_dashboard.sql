@@ -45,9 +45,16 @@ begin
 end $$;
 create trigger organizations_seed after insert on public.organizations for each row execute function public.seed_accounts();
 -- seed companies that already exist
-create temp table s (id uuid) on commit drop;
-create trigger s_seed after insert on s for each row execute function public.seed_accounts();
-insert into s select id from public.organizations;
+insert into public.chart_of_accounts (organization_id, code, name, type, kind)
+select o.id, v.* from public.organizations o cross join (values
+   ('1000','Cash on hand','asset','cash'), ('1010','Cash in bank','asset','bank'),
+   ('1100','Accounts receivable','asset','receivable'), ('1200','Inventory','asset','other'),
+   ('1500','Equipment','asset','other'), ('2000','Accounts payable','liability','payable'),
+   ('2500','Loans payable','liability','other'), ('3000','Owner''s capital','equity','other'),
+   ('3100','Retained earnings','equity','other'), ('4000','Sales revenue','income','other'),
+   ('4100','Service revenue','income','other'), ('4900','Other income','income','other'),
+   ('5000','Operating expenses','expense','other')) v
+on conflict do nothing;
 
 create function public.dashboard(org uuid, d_from date, d_to date) returns jsonb
 language sql stable security invoker set search_path = '' as $$

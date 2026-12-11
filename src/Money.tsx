@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import { button, field } from "./Auth";
 import { formatDate, todayIn } from "./period";
 import { Receipts, Recurring, TaxPicker } from "./Extras";
+import Import from "./Import";
 
 type Account = { id: string; name: string; type: string; kind: string; organization_id: string };
 type Txn = Record<"id" | "department" | "txn_date" | "party" | "category_id" | "payment_account_id" | "description" | "reference" | "method" | "notes" | "status", string>
@@ -120,6 +121,7 @@ export default function Money({ kind }: { kind: "income" | "expense" }) {
           </div>
         </form>
       )}
+      <Import kind={kind} orgId={org.id} accounts={accounts} onDone={load} />
       {kind === "expense" && <Recurring key={message} orgId={org.id} onChange={load} />}
       {list.filter((t) => t.id === receiptFor).map((t) => <Receipts key={t.id + t.status} txn={t} />)}
       <div className="no-print grid gap-2 md:grid-cols-4">

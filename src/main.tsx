@@ -12,6 +12,7 @@ import Banking from "./Banking";
 import Trade from "./Trade";
 import Team from "./Team";
 import Register from "./Register";
+import YearEnd from "./YearEnd";
 import Reports, { Budgets } from "./Reports";
 import { TaxRates } from "./Extras";
 import { supabase } from "./supabase";
@@ -38,7 +39,7 @@ function App() {
       <Route path="/reset-password" element={<Auth mode="reset" signedIn={!!session} />} />
       <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
         <Route index element={<Dashboard />} />
-        <Route path="/settings" element={session && <><Settings key={session.user.id} userId={session.user.id} /><TaxRates /><Team userId={session.user.id} email={session.user.email ?? ""} /></>} />
+        <Route path="/settings" element={session && <><Settings key={session.user.id} userId={session.user.id} /><TaxRates /><YearEnd /><Team userId={session.user.id} email={session.user.email ?? ""} /></>} />
         <Route path="/income" element={<Money key="income" kind="income" />} />
         <Route path="/expenses" element={<Money key="expense" kind="expense" />} />
         <Route path="/accounts" element={<Books key="accounts" view="accounts" />} />
