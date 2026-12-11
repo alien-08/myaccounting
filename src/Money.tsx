@@ -51,6 +51,7 @@ export default function Money({ kind }: { kind: "income" | "expense" }) {
     setMessage(error?.message ?? done);
     if (!error) { setEditing(null); await load(); }
     setBusy(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   // removes receipt files first so none are left behind in storage
   async function removeDraft(id: string) {
@@ -148,13 +149,13 @@ export default function Money({ kind }: { kind: "income" | "expense" }) {
                 <td className="p-2">{formatDate(t.txn_date)}</td><td className="p-2">{t.party}</td><td className="p-2">{name(t.category_id)}</td>
                 <td className="p-2">{t.description}</td><td className="p-2 whitespace-nowrap">{money(t.amount)}</td><td className="p-2">{t.status}</td>
                 <td className="no-print p-2 whitespace-nowrap">
-                  <button className={link} onClick={() => setReceiptFor(t.id)}>Receipts</button>
+                  <button className={link} onClick={() => { setReceiptFor(t.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Receipts</button>
                   {kind === "expense" && t.status !== "void" && <button className={link} onClick={() => {
                     const frequency = prompt("Repeat every: 1 week, 1 month, 3 months or 1 year", "1 month");
                     if (frequency) run(supabase!.from("recurring_expenses").insert({ organization_id: org.id, source_id: t.id, frequency }), "Recurring expense set.");
                   }}>Repeat</button>}
                   {t.status === "draft" && <>
-                    <button className={link} disabled={busy} onClick={() => setEditing(t)}>Edit</button>
+                    <button className={link} disabled={busy} onClick={() => { setEditing(t); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
                     <button className={link} disabled={busy} onClick={() => confirm("Approve and post this record? It can no longer be edited.") && run(supabase!.rpc("post_txn", { txn: t.id, action: "approve" }), "Approved and posted.")}>Approve</button>
                     <button className={link} disabled={busy} onClick={() => confirm("Delete this draft?") && run(removeDraft(t.id), "Draft deleted.")}>Delete</button>
                   </>}

@@ -129,14 +129,14 @@ export default function Trade({ kind }: { kind: "invoice" | "bill" }) {
         <thead><tr>{["Number", who, "Date", "Due", "Total", "Balance", "Status"].map((h) => <th key={h} className="p-2">{h}</th>)}</tr></thead>
         <tbody>{d.docs.map((x) => (
           <tr key={x.id} className="border-t border-slate-200 dark:border-slate-800">
-            {[<button className="underline" onClick={() => setOpen(x.id)}>{x.number}</button>, contact(x.contact_id), formatDate(x.doc_date), formatDate(x.due_date), money(x.total), money(x.void ? 0 : balance(x)),
+            {[<button className="underline" onClick={() => { setOpen(x.id); setTimeout(() => document.getElementById("doc")?.scrollIntoView({ behavior: "smooth" })); }}>{x.number}</button>, contact(x.contact_id), formatDate(x.doc_date), formatDate(x.due_date), money(x.total), money(x.void ? 0 : balance(x)),
               x.void ? "Void" : balance(x) === 0 ? "Paid" : x.due_date < today ? "Overdue" : x.paid > 0 ? "Partial" : "Open"].map((c, i) => <td key={i} className="p-2">{c}</td>)}
           </tr>
         ))}</tbody>
       </table>{d.docs.length === 0 && <p className="p-2">No {kind}s yet.</p>}</div>
 
       {doc && (
-        <div className="panel space-y-2">
+        <div id="doc" className="panel space-y-2">
           <h2 className="font-semibold">{doc.number}: {contact(doc.contact_id)}</h2>
           {doc.items.map((i: Row, n: number) => <p key={n} className="text-sm">{i.description}: {i.qty} × {money(i.price)}</p>)}
           {doc.payments.map((p: Row) => <p key={p.id} className="text-sm">Payment {formatDate(p.pay_date)}: {money(p.amount)}, withheld {money(p.ewt)} {p.void ? "(void)" : <button className="no-print underline" onClick={() => voidItem("payment", p.id)}>Void</button>}</p>)}
