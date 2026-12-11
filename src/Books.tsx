@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { button, field } from "./Auth";
 import { formatDate, todayIn } from "./period";
+import AccountImport from "./AccountImport";
 
 type Account = { id: string; code: string; name: string; type: string; kind: string; is_active: boolean };
 type Entry = { id: string; entry_date: string; description: string; reference: string; entry_type: string; reverses: string | null;
@@ -83,6 +84,7 @@ export default function Books({ view }: { view: "accounts" | "journal" }) {
         </select></label>
         <button disabled={busy} className={button}>Add account</button>
       </form>
+      <AccountImport orgId={org.id} existing={accounts} onDone={load} />
       {message && <p role="status">{message}</p>}
       {datePicker}
       {table(["Code", "Name", "Type", "Balance", "Status", ""], accounts.map((a) => [

@@ -6,7 +6,7 @@ import { all } from "./Banking";
 type Row = Record<string, any>;
 const COLUMNS = ["date", "party", "category", "account", "description", "reference", "method", "amount", "vat", "ewt"];
 
-function parse(text: string) {
+export function parse(text: string) {
   const rows: string[][] = [[""]];
   let quoted = false;
   for (let i = 0; i < text.length; i++) {
